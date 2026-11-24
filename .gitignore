@@ -225,3 +225,5 @@ report/build_tmp/
 
 # RDKit.js WASM: copied from node_modules by frontend/scripts/copy-rdkit.mjs
 frontend/public/rdkit/
+CLAUDE.md
+.claude/
