@@ -227,3 +227,9 @@ report/build_tmp/
 frontend/public/rdkit/
 CLAUDE.md
 .claude/
+
+# Report, presentation and write-ups are kept locally, not in the code repository
+report/
+presentation/
+docs/
+project description/
