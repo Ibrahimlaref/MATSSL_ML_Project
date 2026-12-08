@@ -124,8 +124,7 @@ app.include_router(molecules.router, prefix="/molecules", tags=["Molecular Toxic
 app.include_router(design.router, prefix="/design", tags=["Design Lab"])
 
 # 2d. Illness screening (predicted activity against associated proteins)
-app.include_router(indications.router, prefix="/indications",
-                   tags=["Illness Screening"])
+app.include_router(indications.router, prefix="/indications", tags=["Illness Screening"])
 
 
 # 3. Serve the React frontend (built into frontend/dist) at /ui/

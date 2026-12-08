@@ -109,8 +109,11 @@ def target_profile(smiles: str) -> dict:
         p = float(np.clip(pkg["model"].predict_proba(X)[0, 1], 0, 1))
         sim, nearest = _nearest_active(pkg, bits)
         profile[cid] = {
-            "chembl_id": cid, "symbol": pkg["symbol"], "name": pkg.get("name"),
-            "probability": p, "threshold": float(pkg["threshold"]),
+            "chembl_id": cid,
+            "symbol": pkg["symbol"],
+            "name": pkg.get("name"),
+            "probability": p,
+            "threshold": float(pkg["threshold"]),
             "active": int(p >= pkg["threshold"]),
             "similarity": None if sim is None else round(sim, 3),
             "nearest_active": nearest,
@@ -126,11 +129,18 @@ def diseases() -> list[dict]:
     out = []
     for d in reg.diseases:
         modelled = [t for t in d["targets"] if t["chembl_id"] in reg.targets]
-        out.append({"id": d["id"], "label": d["label"], "name": d["name"],
-                    "description": d["description"],
-                    "n_targets": len(d["targets"]), "n_modelled": len(modelled),
-                    "targets": [t["symbol"] for t in d["targets"]],
-                    "n_known_drugs": len(d["known_drugs"])})
+        out.append(
+            {
+                "id": d["id"],
+                "label": d["label"],
+                "name": d["name"],
+                "description": d["description"],
+                "n_targets": len(d["targets"]),
+                "n_modelled": len(modelled),
+                "targets": [t["symbol"] for t in d["targets"]],
+                "n_known_drugs": len(d["known_drugs"]),
+            }
+        )
     return out
 
 
@@ -142,13 +152,24 @@ def disease_detail(disease_id: str) -> dict:
     targets = []
     for t in d["targets"]:
         pkg = reg.targets.get(t["chembl_id"])
-        targets.append({**t, "modelled": pkg is not None,
-                        "test_roc_auc": (pkg or {}).get("test_metrics", {}).get("ROC-AUC"),
-                        "decoy_fraction": (pkg or {}).get("decoy_fraction"),
-                        **_quality(pkg or {})})
-    return {"id": d["id"], "label": d["label"], "name": d["name"],
-            "description": d["description"], "targets": targets,
-            "known_drugs": d["known_drugs"], "disclaimer": DISCLAIMER}
+        targets.append(
+            {
+                **t,
+                "modelled": pkg is not None,
+                "test_roc_auc": (pkg or {}).get("test_metrics", {}).get("ROC-AUC"),
+                "decoy_fraction": (pkg or {}).get("decoy_fraction"),
+                **_quality(pkg or {}),
+            }
+        )
+    return {
+        "id": d["id"],
+        "label": d["label"],
+        "name": d["name"],
+        "description": d["description"],
+        "targets": targets,
+        "known_drugs": d["known_drugs"],
+        "disclaimer": DISCLAIMER,
+    }
 
 
 def _toxicity_flags(smiles: str) -> int | None:
@@ -174,8 +195,7 @@ def screen(smiles: str, disease_id: str | None = None, with_toxicity: bool = Tru
     else:
         results = [combine_with_toxicity(r, flags) for r in rank_diseases(reg.diseases, profile)]
 
-    hits = sorted((p for p in profile.values() if p["active"]),
-                  key=lambda p: -p["probability"])
+    hits = sorted((p for p in profile.values() if p["active"]), key=lambda p: -p["probability"])
     return {
         "smiles": mol.properties(smiles)["smiles"],
         "results": results,
@@ -200,12 +220,23 @@ def matrix(smiles_list: list[str]) -> dict:
             errors.append({"smiles": s, "error": str(exc)})
             continue
         by_id = {r["disease_id"]: r for r in rank_diseases(reg.diseases, profile)}
-        rows.append({
-            "smiles": s,
-            "scores": [{"disease_id": c["id"], "score": by_id[c["id"]]["score"],
+        rows.append(
+            {
+                "smiles": s,
+                "scores": [
+                    {
+                        "disease_id": c["id"],
+                        "score": by_id[c["id"]]["score"],
                         "verdict": by_id[c["id"]]["verdict"],
-                        "confidence": by_id[c["id"]].get("confidence")} for c in labels],
-            "best": max((r for r in by_id.values() if r["score"] is not None),
-                        key=lambda r: r["score"], default={}).get("label"),
-        })
+                        "confidence": by_id[c["id"]].get("confidence"),
+                    }
+                    for c in labels
+                ],
+                "best": max(
+                    (r for r in by_id.values() if r["score"] is not None),
+                    key=lambda r: r["score"],
+                    default={},
+                ).get("label"),
+            }
+        )
     return {"diseases": labels, "molecules": rows, "errors": errors, "disclaimer": DISCLAIMER}
